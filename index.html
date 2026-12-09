@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Exploiting Inter-Trajectory Redundancy for Compressing 4D Gaussian Splatting</title>
+<meta name="description" content="A shared low-rank motion basis for the trajectories of explicit 4D Gaussian Splatting: 22.8–33.9% smaller bitstreams on N3V, with up to +0.54 dB PSNR and no render-time overhead. VISAPP 2027." />
+<meta name="theme-color" content="#0e1113" />
+
+<!-- Social preview -->
+<meta property="og:title" content="Exploiting Inter-Trajectory Redundancy for Compressing 4D Gaussian Splatting (VISAPP 2027)" />
+<meta property="og:description" content="22.8–33.9% smaller 4DGS bitstreams on N3V from a shared low-rank motion basis, with no render-time overhead." />
+<meta property="og:image" content="https://stefanmschulz.github.io/Inter-Trajectory_webpage/assets/images/og-preview.jpg" />
+<meta property="og:url" content="https://stefanmschulz.github.io/Inter-Trajectory_webpage/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='26' fill='white'%3E4D%3C/text%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+
+<!-- Apply a saved theme before first paint -->
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<!-- Icons -->
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="i-arxiv" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M20 4 4 20"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#top" class="brand">Inter-Trajectory</a>
+    <a class="home-link" href="https://stefanmschulz.github.io" title="Stefan Schulz · homepage">
+      <svg class="icon"><use href="#i-arrow-left"/></svg><span>Homepage</span>
+    </a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section id="top" class="hero">
+    <div class="container hero-inner">
+
+      <p class="venue-badge">
+        <span class="venue-badge-main"><span class="status-dot" aria-hidden="true"></span>VISAPP 2027</span>
+        <span class="venue-badge-full">International Conference on Computer Vision Theory and Applications</span>
+      </p>
+
+      <h1 class="title title-long">Exploiting <span class="nowrap">Inter-Trajectory</span> Redundancy</h1>
+      <p class="subtitle">for Compressing 4D Gaussian Splatting</p>
+
+      <p class="authors">
+        <span class="author"><a href="https://stefanmschulz.github.io" target="_blank" rel="noopener">Stefan Schulz</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/fernando-edelstein" target="_blank" rel="noopener">Fernando Edelstein</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/hannah-droege" target="_blank" rel="noopener">Hannah Dröge</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/reinhard-klein" target="_blank" rel="noopener">Reinhard Klein</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/markus-plack" target="_blank" rel="noopener">Markus Plack</a><sup>1</sup></span>
+      </p>
+      <p class="affiliations">
+        <svg class="icon"><use href="#i-pin"/></svg>
+        <span><sup>1</sup>University of Bonn, Germany</span>
+      </p>
+
+      <div class="link-buttons">
+        <a class="btn btn-primary" href="https://stefanmschulz.github.io/Inter-Trajectory_webpage/" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-file"/></svg>Paper - Soon!
+        </a>
+        <a class="btn" href="https://stefanmschulz.github.io/Inter-Trajectory_webpage/" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-arxiv"/></svg>arXiv - Soon!
+        </a>
+        <a class="btn" href="https://github.com/StefanMSchulz" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-github"/></svg>Code - Soon!
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABSTRACT ============ -->
+  <section id="abstract" class="section">
+    <div class="container">
+      <h2 class="section-label">Abstract</h2>
+
+      <ul class="stats" aria-label="Key results">
+        <li><strong>22.8–33.9%</strong><span>smaller bitstreams on N3V,<br>up to +0.54&nbsp;dB PSNR</span></li>
+        <li><strong>13.4–25.2%</strong><span>smaller on Technicolor,<br>−0.87&nbsp;dB PSNR on average</span></li>
+        <li><strong>91.6–99.0%</strong><span>smaller than the uncompressed<br>representation on N3V</span></li>
+        <li><strong>0&nbsp;ms</strong><span>per-frame render overhead,<br>basis decoded once at load</span></li>
+      </ul>
+
+      <div class="prose prose-justify">
+        <p>
+          Explicit 4D Gaussian Splatting enables real-time dynamic scene rendering, but per-Gaussian trajectory
+          storage dominates the compressed bitstream. While recent rate-distortion methods compress individual
+          trajectories temporally, they treat Gaussians independently and leave strong inter-trajectory
+          correlations unexploited. We introduce a soft low-rank motion representation that factorizes position
+          and rotation trajectories into per-Gaussian coefficients over a compact, shared motion basis. The basis
+          is initialized via PCA and frozen, while coefficients are optimized end-to-end against the rendering
+          loss within the existing rate-distortion pipeline, enabling them to compensate quantization artifacts
+          across the full compressed representation.
+        </p>
+        <p>
+          On the Neural 3D Video benchmark, our method reduces bitstream size by 22.8–33.9% over
+          state-of-the-art compressed baselines while improving reconstruction quality by up to +0.54&nbsp;dB. On
+          the Technicolor Light Field dataset with over 700k dynamic primitives, we achieve 13.4–25.2% bitstream
+          savings at a modest quality cost. Our method requires no changes to the rasterizer and adds no
+          per-frame rendering overhead. These results establish inter-trajectory redundancy as a highly effective,
+          complementary compression axis for explicit dynamic Gaussian representations.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VIDEO RESULTS ============ -->
+  <section id="videos" class="section">
+    <div class="container">
+      <h2 class="section-label">Visual results</h2>
+      <p class="section-intro">
+        Held-out test views. Each video shows the ground truth on top, RD4DGS (baseline) on the left and ours on
+        the right, at Level&nbsp;6 (weakest compression, largest files) and Level&nbsp;1 (strongest compression,
+        smallest files).
+      </p>
+
+      <h3 class="sub-label">Neural 3D Video</h3>
+      <div class="carousel" data-carousel>
+        <div class="carousel-track" tabindex="0" aria-label="Neural 3D Video comparison videos, scroll horizontally">
+          <figure class="carousel-slide">
+            <video src="assets/videos/sear_steak.mp4" poster="assets/videos/sear_steak_poster.jpg"
+                   width="1352" height="1528" muted loop playsinline preload="metadata"></video>
+            <figcaption>Sear Steak</figcaption>
+          </figure>
+          <figure class="carousel-slide">
+            <video src="assets/videos/cook_spinach.mp4" poster="assets/videos/cook_spinach_poster.jpg"
+                   width="1352" height="1528" muted loop playsinline preload="metadata"></video>
+            <figcaption>Cook Spinach</figcaption>
+          </figure>
+          <figure class="carousel-slide">
+            <video src="assets/videos/flame_steak.mp4" poster="assets/videos/flame_steak_poster.jpg"
+                   width="1352" height="1528" muted loop playsinline preload="metadata"></video>
+            <figcaption>Flame Steak</figcaption>
+          </figure>
+        </div>
+        <div class="carousel-nav">
+          <button class="icon-btn" type="button" data-carousel-prev aria-label="Previous video">
+            <svg class="icon"><use href="#i-chev-left"/></svg>
+          </button>
+          <div class="carousel-dots" data-carousel-dots></div>
+          <button class="icon-btn" type="button" data-carousel-next aria-label="Next video">
+            <svg class="icon"><use href="#i-chev-right"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <h3 class="sub-label">Technicolor</h3>
+      <div class="carousel" data-carousel>
+        <div class="carousel-track" tabindex="0" aria-label="Technicolor comparison videos, scroll horizontally">
+          <figure class="carousel-slide">
+            <video src="assets/videos/Birthday.mp4" poster="assets/videos/Birthday_poster.jpg"
+                   width="1024" height="816" muted loop playsinline preload="metadata"></video>
+            <figcaption>Birthday</figcaption>
+          </figure>
+          <figure class="carousel-slide">
+            <video src="assets/videos/Theater.mp4" poster="assets/videos/Theater_poster.jpg"
+                   width="1024" height="816" muted loop playsinline preload="metadata"></video>
+            <figcaption>Theater</figcaption>
+          </figure>
+          <figure class="carousel-slide">
+            <video src="assets/videos/Train.mp4" poster="assets/videos/Train_poster.jpg"
+                   width="1024" height="816" muted loop playsinline preload="metadata"></video>
+            <figcaption>Train</figcaption>
+          </figure>
+        </div>
+        <div class="carousel-nav">
+          <button class="icon-btn" type="button" data-carousel-prev aria-label="Previous video">
+            <svg class="icon"><use href="#i-chev-left"/></svg>
+          </button>
+          <div class="carousel-dots" data-carousel-dots></div>
+          <button class="icon-btn" type="button" data-carousel-next aria-label="Next video">
+            <svg class="icon"><use href="#i-chev-right"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ METHOD ============ -->
+  <section id="method" class="section">
+    <div class="container">
+      <h2 class="section-label">How it works</h2>
+      <div class="prose">
+        <p class="lead">
+          In RD4DGS, dynamic Gaussians are only about 15% of all primitives but take up
+          <em>nearly half of the bitstream</em>, because every Gaussian stores its own trajectory, even when its
+          neighbours move in the same way.
+        </p>
+      </div>
+
+      <figure class="figure">
+        <div class="figure-tile">
+          <img src="assets/figures/overview.webp" width="1518" height="923" loading="lazy"
+               alt="Before: n independent trajectories of size n×K×3. After: a shared basis V of rank r (r×K×3) plus per-Gaussian coefficients w and offsets μ (n×(r+3)). Pipeline: RD4DGS checkpoint, PCA init and freeze V, fine-tune W and μ, bitstream with V, W, μ, and the reverse process T(t) = μ + w·V(t).">
+        </div>
+        <figcaption>
+          Starting from a trained RD4DGS checkpoint, a shared motion basis V is initialized by PCA of the
+          per-Gaussian trajectories and frozen; per-Gaussian coefficients W and offsets μ are optimized against the
+          rendering loss and stored in place of the per-Gaussian wavelet approximation.
+        </figcaption>
+      </figure>
+
+      <div class="cards">
+        <article class="card">
+          <h3><span class="swatch swatch-purple" aria-hidden="true"></span>Shared position basis</h3>
+          <p>
+            Each position trajectory becomes an offset plus r&nbsp;=&nbsp;16 coefficients over a motion basis
+            shared by all dynamic Gaussians. Storage per Gaussian drops from K×3 to r+3 values, and the basis is
+            stored once for the whole scene.
+          </p>
+        </article>
+        <article class="card">
+          <h3><span class="swatch swatch-sky" aria-hidden="true"></span>Tangent-space rotations</h3>
+          <p>
+            Rotations are expressed relative to each Gaussian's reference quaternion and mapped to the tangent
+            space with the quaternion logarithm, factorized the same way with rank r′&nbsp;=&nbsp;4, and mapped
+            back with the exponential map.
+          </p>
+        </article>
+        <article class="card">
+          <h3><span class="swatch swatch-green" aria-hidden="true"></span>Frozen basis, learned coefficients</h3>
+          <p>
+            The PCA basis stays frozen, which avoids the unstable joint training of basis and coefficients. The
+            coefficients are fine-tuned with every other quantizer of the pipeline active, so they also absorb
+            quantization error in the remaining attributes.
+          </p>
+        </article>
+      </div>
+
+      <p class="note">
+        The factorization replaces the trajectory arrays inside the RD4DGS bitstream and leaves everything else
+        unchanged. Trajectories are rebuilt with a single matrix multiplication when the model is loaded
+        (&lt;&nbsp;10&nbsp;ms); after that, rendering is identical to RD4DGS.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" class="section">
+    <div class="container">
+      <h2 class="section-label">Neural 3D Video results</h2>
+
+      <figure class="figure" style="margin: 0 0 2rem">
+        <div class="figure-tile">
+          <img src="assets/figures/rd_curves.webp" width="1880" height="508" loading="lazy"
+               alt="Rate-distortion curves on N3V for PSNR, SSIM and LPIPS against bitstream size in MB, for ours and the RD4DGS baseline at levels 1, 2, 4 and 6; our points sit 25–32% further left.">
+        </div>
+        <figcaption>
+          Rate-distortion curves on N3V. Our method moves every operating level to lower bitrates at equal or
+          slightly lower quality.
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Method</th>
+              <th scope="colgroup" colspan="7" class="th-group">PSNR (dB) ↑</th>
+              <th scope="col" rowspan="2">Size (MB) ↓</th>
+              <th scope="col" rowspan="2">FPS ↑</th>
+            </tr>
+            <tr>
+              <th scope="col">Coffee Martini</th>
+              <th scope="col">Cook Spinach</th>
+              <th scope="col">Cut Roasted Beef</th>
+              <th scope="col">Flame Salmon</th>
+              <th scope="col">Flame Steak</th>
+              <th scope="col">Sear Steak</th>
+              <th scope="col">Avg.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><th colspan="10" scope="rowgroup">NeRF-based</th></tr>
+            <tr><td>NeRFPlayer</td><td>31.53</td><td>30.56</td><td>29.35</td><td>31.65</td><td>31.93</td><td>29.13</td><td>30.69</td><td>5130</td><td>0.05</td></tr>
+            <tr><td>HyperReel</td><td>28.37</td><td>32.30</td><td>32.92</td><td>28.26</td><td>32.20</td><td>32.57</td><td>31.10</td><td>360</td><td>2.0</td></tr>
+            <tr><td>K-Planes</td><td>29.99</td><td>32.60</td><td>31.82</td><td>30.44</td><td>32.38</td><td>32.52</td><td>31.63</td><td>311</td><td>0.3</td></tr>
+            <tr><td>MixVoxels-L</td><td>29.63</td><td>32.25</td><td>32.40</td><td>29.81</td><td>31.83</td><td>32.10</td><td>31.34</td><td>500</td><td>37.7</td></tr>
+            <tr><td>MixVoxels-X</td><td>30.39</td><td>32.31</td><td>32.63</td><td>30.60</td><td>32.10</td><td>32.33</td><td>31.73</td><td>500</td><td>4.6</td></tr>
+            <tr class="group-row"><th colspan="10" scope="rowgroup">3D/4DGS-based</th></tr>
+            <tr><td>4DGS</td><td>26.51</td><td>32.11</td><td>31.74</td><td>26.93</td><td>31.44</td><td>32.42</td><td>30.19</td><td>6057</td><td>72.0</td></tr>
+            <tr><td>4DGaussians</td><td>26.69</td><td>31.89</td><td>25.88</td><td>27.54</td><td>28.07</td><td>31.73</td><td>28.63</td><td>34</td><td>146.6</td></tr>
+            <tr><td>3DGStream</td><td>27.75</td><td>33.31</td><td>33.21</td><td>28.42</td><td>34.30</td><td>33.01</td><td>31.67</td><td>1200</td><td>–</td></tr>
+            <tr><td>Ex4DGS</td><td>28.79</td><td>33.23</td><td>33.73</td><td>29.29</td><td>33.91</td><td>33.69</td><td>32.11</td><td>115</td><td>72.3</td></tr>
+            <tr><td>RD4DGS Level 1</td><td>26.11</td><td>28.37</td><td>27.92</td><td>25.12</td><td>28.40</td><td>28.73</td><td>27.44</td><td>1.59</td><td>165.2</td></tr>
+            <tr><td>RD4DGS Level 6</td><td>27.97</td><td>30.87</td><td>30.55</td><td>27.23</td><td>31.42</td><td>32.28</td><td>30.05</td><td>13.86</td><td>104.1</td></tr>
+            <tr class="highlight-row"><td>Ours Level 1</td><td>26.39</td><td>28.54</td><td>28.10</td><td>25.35</td><td>28.47</td><td>29.27</td><td>27.69</td><td>1.20 <span class="delta">−24.5%</span></td><td>165.2</td></tr>
+            <tr class="highlight-row"><td>Ours Level 6</td><td>27.95</td><td>30.73</td><td>30.41</td><td>27.08</td><td>31.15</td><td>32.53</td><td>29.98</td><td>9.41 <span class="delta">−32.1%</span></td><td>104.1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        FPS measured on an NVIDIA RTX 3090. All numbers except RD4DGS and ours are taken from prior work.
+        Level&nbsp;1 is the strongest compression (smallest files), Level&nbsp;6 the weakest. Size changes are
+        relative to RD4DGS at the same level.
+      </p>
+
+      <h3 class="sub-label">Technicolor</h3>
+      <div class="table-wrap">
+        <table class="results-table compact">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Level</th>
+              <th scope="colgroup" colspan="3" class="th-group">Size (MB) ↓</th>
+              <th scope="col" rowspan="2">PSNR ↑</th>
+              <th scope="col" rowspan="2">SSIM ↑</th>
+              <th scope="col" rowspan="2">LPIPS ↓</th>
+            </tr>
+            <tr>
+              <th scope="col">RD4DGS</th><th scope="col">Ours</th><th scope="col">Saving</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Level 1</td><td>2.68</td><td>2.20</td><td>17.9%</td><td>27.54 <span class="delta delta-muted">−0.69</span></td><td>.818 <span class="delta delta-muted">−.038</span></td><td>.174 <span class="delta delta-muted">+.032</span></td></tr>
+            <tr><td>Level 2</td><td>4.67</td><td>3.85</td><td>17.5%</td><td>28.28 <span class="delta delta-muted">−0.87</span></td><td>.833 <span class="delta delta-muted">−.054</span></td><td>.147 <span class="delta delta-muted">+.045</span></td></tr>
+            <tr><td>Level 4</td><td>9.92</td><td>7.90</td><td>20.3%</td><td>29.77 <span class="delta delta-muted">−0.82</span></td><td>.865 <span class="delta delta-muted">−.051</span></td><td>.114 <span class="delta delta-muted">+.042</span></td></tr>
+            <tr><td>Level 6</td><td>21.08</td><td>15.98</td><td>24.0%</td><td>30.32 <span class="delta delta-muted">−1.09</span></td><td>.859 <span class="delta delta-muted">−.069</span></td><td>.116 <span class="delta delta-muted">+.057</span></td></tr>
+            <tr class="highlight-row"><td>Avg.</td><td>9.59</td><td>7.48</td><td>19.9%</td><td><span class="delta delta-muted">−0.87</span></td><td><span class="delta delta-muted">−.053</span></td><td><span class="delta delta-muted">+.044</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Ours, with the change relative to RD4DGS at the same level. Averages over four scenes, 150 continuous test
+        frames each. The Avg. saving is the mean of the per-level savings; the average sizes themselves differ by
+        22.0%. Technicolor scenes hold over 700k dynamic Gaussians, against about 7k–30k on N3V, which a single
+        global basis of the same rank captures less well.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ BIBTEX ============ -->
+  <section id="bibtex" class="section">
+    <div class="container">
+      <h2 class="section-label">BibTeX</h2>
+      <div class="bibtex-wrap">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-block">
+          <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+        </button>
+        <pre class="bibtex" id="bibtex-block">@inproceedings{schulz2027intertrajectory,
+  title     = {{Exploiting Inter-Trajectory Redundancy for Compressing 4D Gaussian Splatting}},
+  author    = {Schulz, Stefan and Edelstein, Fernando and Dr{\"o}ge, Hannah and Klein, Reinhard and Plack, Markus},
+  booktitle = {International Conference on Computer Vision Theory and Applications (VISAPP) 2027},
+  year      = {2027}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>&copy; 2026 Stefan Schulz</span>
+    <a href="https://stefanmschulz.github.io">stefanmschulz.github.io</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
